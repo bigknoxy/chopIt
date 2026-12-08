@@ -60,10 +60,16 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          core: ['src/core/GameLoop.ts', 'src/core/StateManager.ts', 'src/core/EventBus.ts'],
-          systems: ['src/systems/ChoppingSystem.ts', 'src/systems/TreeSystem.ts', 'src/systems/UpgradeSystem.ts'],
-          data: ['src/data/index.ts']
+        manualChunks(id: string) {
+          const chunks: Record<string, string[]> = {
+            core: ['src/core/GameLoop.ts', 'src/core/StateManager.ts', 'src/core/EventBus.ts'],
+            systems: ['src/systems/ChoppingSystem.ts', 'src/systems/TreeSystem.ts', 'src/systems/UpgradeSystem.ts'],
+            data: ['src/data/index.ts']
+          };
+          const normalized = id.replace(/\\/g, '/');
+          for (const [name, files] of Object.entries(chunks)) {
+            if (files.some(f => normalized.endsWith('/' + f))) return name;
+          }
         }
       }
     }
